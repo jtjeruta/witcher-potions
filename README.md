@@ -33,6 +33,22 @@ Also gather **herbal medicine** (wild or cultivated healroot), **any drink with 
 
 Potions are **drunk** from the item menu like other ingestible drugs.
 
+### Necrophage oil
+
+A blade oil, not a draught. Applying it adds a two-hour hediff on the user's health tab and does **not** add toxicity. The description says it is smeared on the blade. While the hediff lasts, that person's **melee** strikes deal double damage to necrophages. Shots are unchanged. It does not check faction, so it also cuts harder against a colonist's own ghoul.
+
+| Target | When |
+|--------|------|
+| Shamblers, ghouls, devourers, awoken corpses | Anomaly |
+| Zombies | Zombieland |
+
+| Recipe | Yield | Requires |
+|--------|-------|----------|
+| 1 shambler corpse + 1 alcohol | 4 necrophage oil | Anomaly |
+| 1 zombie extract | 4 necrophage oil | Zombieland |
+
+Shambler corpses are the bodies left when a shambler dies, including rotten ones. Brew at a campfire or drug lab after researching witcher alchemy. The oil is absent if neither Anomaly nor Zombieland is loaded.
+
 ### Witcher trials (with Witcher Base)
 
 When both mods are enabled, trial operations in the Health tab use foraged herbs and brewed potions instead of vanilla psychoid and smokeleaf:
@@ -60,8 +76,8 @@ There is no addiction or chemical dependency. A witcher's toxic buildup decays s
 
 ## Compatibility
 
-- Built for **RimWorld 1.6**.
-- Core content uses vanilla reagents plus mod herbs; **Anomaly** optional (shard substitutes into Black Blood recipe when installed).
+- Built for **RimWorld 1.6 and 1.7**.
+- Core content uses vanilla reagents plus mod herbs; **Anomaly** optional (shard substitutes into Black Blood recipe when installed; shambler corpses render into necrophage oil). **Zombieland** optional (zombie extract refines into the same oil).
 - Safe to add mid-save. `loadAfter` Witcher Base when both mods are enabled.
 
 ## Credits

@@ -6,10 +6,13 @@
   <url>https://steamcommunity.com/sharedfiles/filedetails/?id=3749658050</url>
   <supportedVersions>
     <li>1.6</li>
+    <li>1.7</li>
   </supportedVersions>
   <description>Forage wild witcher herbs and brew alchemical draughts at a campfire or drug lab — healing swallow, combat thunderbolt, detox white honey, and more.
 
-These brews are toxic to ordinary humans. Only those with strong natural or mutagenic resistance to poison can drink them safely — witchers among them.</description>
+These brews are toxic to ordinary humans. Only those with strong natural or mutagenic resistance to poison can drink them safely — witchers among them.
+
+Necrophage oil is smeared on a blade. It is not toxic. For about two hours, the user's melee strikes cut deeper into shamblers, ghouls, devourers, awoken corpses, and Zombieland zombies.</description>
   <modDependencies>
     <li>
       <packageId>witcher.base</packageId>
@@ -20,6 +23,8 @@ These brews are toxic to ordinary humans. Only those with strong natural or muta
   </modDependencies>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
+    <li>Ludeon.RimWorld.Anomaly</li>
+    <li>brrainz.zombieland</li>
     <li>witcher.base</li>
   </loadAfter>
 </ModMetaData>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <HediffDef MayRequireAnyOf="Ludeon.RimWorld.Anomaly,brrainz.zombieland">
+    <defName>WitcherOil_NecrophageHediff</defName>
+    <label>necrophage oil</label>
+    <description>Necrophage oil is smeared along this person's blade. Melee strikes cut deeper into shamblers, ghouls, devourers, awoken corpses, and other risen dead.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.62, 0.28)</defaultLabelColor>
+    <isBad>false</isBad>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>5000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="WitcherPotions.NecrophageOilModExtension">
+        <meleeDamageFactor>2</meleeDamageFactor>
+      </li>
+    </modExtensions>
+  </HediffDef>
+
+  <ThingDef ParentName="ResourceBase" MayRequireAnyOf="Ludeon.RimWorld.Anomaly,brrainz.zombieland">
+    <defName>WitcherOil_Necrophage</defName>
+    <label>necrophage oil</label>
+    <description>A dark witcher blade oil rendered from the risen dead. Smeared along a weapon, it bites deeper into shamblers, ghouls, devourers, awoken corpses, and other corpse-eaters for about two hours. It is applied, not drunk, and has no toxicity.</description>
+    <graphicData>
+      <texPath>Things/Item/WitcherOil_Necrophage</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.88</drawSize>
+    </graphicData>
+    <stackLimit>25</stackLimit>
+    <statBases>
+      <MarketValue>28</MarketValue>
+      <Mass>0.05</Mass>
+      <MaxHitPoints>50</MaxHitPoints>
+      <Flammability>0.7</Flammability>
+      <DeteriorationRate>2</DeteriorationRate>
+    </statBases>
+    <techLevel>Industrial</techLevel>
+    <thingCategories>
+      <li>ItemsMisc</li>
+    </thingCategories>
+    <tradeability>Sellable</tradeability>
+    <comps>
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>Apply {0_label}</useLabel>
+        <useDuration>180</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="WitcherPotions.CompProperties_UseEffectNecrophageOil">
+        <hediffDef>WitcherOil_NecrophageHediff</hediffDef>
+      </li>
+    </comps>
+  </ThingDef>
+
+</Defs>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <SpecialThingFilterDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>Witcher_AllowNonShamblerCorpses</defName>
+    <label>allow non-shambler corpses</label>
+    <description>Allow corpses that were not reanimated shamblers.</description>
+    <parentCategory>Corpses</parentCategory>
+    <allowedByDefault>true</allowedByDefault>
+    <configurable>false</configurable>
+    <saveKey>allowNonShamblerCorpses</saveKey>
+    <workerClass>WitcherPotions.SpecialThingFilterWorker_NonShamblerCorpse</workerClass>
+  </SpecialThingFilterDef>
+
+</Defs>

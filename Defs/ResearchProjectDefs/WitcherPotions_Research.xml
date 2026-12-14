@@ -6,10 +6,13 @@
     <label>witcher alchemy</label>
     <description>Learn to brew witcher potions from foraged herbs and medicinal reagents. The draughts mend wounds or sharpen combat reflexes, but their toxicity is lethal to anyone without strong poison resistance.
 
-Later trials consume brewed potions: the trial of dreams needs thunderbolt; additional mutagens needs swallow and thunderbolt.</description>
+Later trials consume brewed potions: the trial of dreams needs thunderbolt; additional mutagens needs swallow and thunderbolt.
+
+Necrophage oil, when its reagents are on hand, is smeared on a blade. It is not toxic. For about two hours, melee strikes cut deeper into the risen dead.</description>
     <descriptionHyperlinks>
       <ThingDef>WitcherPotion_Swallow</ThingDef>
       <ThingDef>WitcherPotion_Thunderbolt</ThingDef>
+      <ThingDef MayRequireAnyOf="Ludeon.RimWorld.Anomaly,brrainz.zombieland">WitcherOil_Necrophage</ThingDef>
     </descriptionHyperlinks>
     <techLevel>Industrial</techLevel>
     <baseCost>400</baseCost>

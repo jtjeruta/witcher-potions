@@ -8,7 +8,7 @@ Three craftable ingestible drugs branch on the drinker's vanilla `ToxicResistanc
 
 Reagents come from **foraging** mod-added wild herbs (Bryorin, Myrleaf, Hellevine), vanilla healroot/herbal medicine, brewed alcohol, insect jelly, and optionally Anomaly shards. Potions brew at **campfire** (Cooking) or **drug lab** (Intellectual) via explicit `RecipeDef`s — not auto-generated `costList` recipes.
 
-Weapon oils / blade coatings are **deferred** (phase 2). They need a custom weapon comp and are not an Anomaly DLC feature.
+**Necrophage oil** is a non-drug usable (`WitcherOil_Necrophage`) that adds `WitcherOil_NecrophageHediff` for 5000 ticks. The item text says it is smeared on the blade; vanilla weapons have no status slot, so the timer lives on the pawn's health tab. There is no toxicity and no drug comp. While the hediff is up, a `Thing.TakeDamage` prefix doubles that pawn's melee damage (weapon or unarmed; ranged excluded) against shamblers, ghouls, devourers, awoken corpses, and Zombieland zombies (`ZombieLand` pawn namespace). No faction check. Damage factor is `NecrophageOilModExtension.meleeDamageFactor`. The oil def, hediff, and recipes are `MayRequire` Anomaly and/or `brrainz.zombieland`, so the mod still loads with neither. C# looks those defs up by name and does not reference either assembly.
 
 ## Wild herbs
 
@@ -26,14 +26,19 @@ Biome spawn weights are patched in `Patches/WitcherPotions_BiomeHerbs.xml`. Herb
 
 `Defs/RecipeDefs/WitcherPotions_Recipes.xml` — **16 recipes** (4 potions × campfire + drug lab × x1 + x4). Potion ThingDefs parent `DrugBase` directly (not `MakeableDrugBase`) to avoid duplicate auto-recipes.
 
+`Defs/RecipeDefs/WitcherPotions_OilRecipes.xml` — up to **4 more** (shambler oil and zombie-extract oil, each at campfire and drug lab). No x4 batch: each craft yields 4. The oil ThingDef parents `ResourceBase`, not `DrugBase`.
+
 | Potion | Ingredients |
 |--------|-------------|
 | Swallow | 2 MedicineHerbal, 1 Myrleaf, 1 alcohol |
 | Thunderbolt | 1 MedicineHerbal, 2 Bryorin, 1 alcohol |
 | White Honey | 2 Myrleaf, 2 InsectJelly, 1 alcohol |
 | Black Blood | 3 Hellevine, 1 alcohol — or **2 Hellevine + 1 Shard + 1 alcohol** when Anomaly loaded (`Patches/WitcherPotions_BlackBlood_Anomaly.xml`) |
+| Necrophage oil | **Anomaly:** 1 shambler corpse + 1 alcohol → 4 oil. **Zombieland:** 1 `ZombieExtract` → 4 oil |
 
-Alcohol ingredient XML uses `Beer` as seed plus `<customSummary>alcohol</customSummary>`. At startup, `AlcoholIngredientExpander` expands those filters to every `ThingDef` whose `CompProperties_Drug.chemical` is `Alcohol` (MO wine, VFE mead, etc.). Witcher potions are excluded (no chemical on their drug comp). Campfire recipes use `DrugCookingSpeed` / Cooking; drug lab uses `DrugSynthesisSpeed` / Intellectual. Campfire has vanilla 0.5× work-table speed.
+Alcohol ingredient XML uses `Beer` as seed plus `<customSummary>alcohol</customSummary>`. At startup, `AlcoholIngredientExpander` expands those filters to every `ThingDef` whose `CompProperties_Drug.chemical` is `Alcohol` (MO wine, VFE mead, etc.). Witcher potions are excluded (no chemical on their drug comp). The shambler oil recipe uses the same alcohol marker. Campfire recipes use `DrugCookingSpeed` / Cooking; drug lab uses `DrugSynthesisSpeed` / Intellectual. Campfire has vanilla 0.5× work-table speed.
+
+Shambler corpses are ordinary race corpses whose inner pawn has hediff `ShamblerCorpse` (the `Shambler` hediff is removed on death). `SpecialThingFilterWorker_NonShamblerCorpse` matches every other corpse. The filter is allowed by default and `configurable` false, so butcher and cremate bills do not gain a toggle. The oil recipe's fixed ingredient filter disallows it, and explicitly allows colonist, stranger, slave, unnatural, rotten, fresh, and large corpses. There is no separate default filter, so new bills copy that fixed filter after the alcohol expander has added every alcohol drink. The recipe has no butcher products, so a human shambler corpse does not apply the butchered-human thought. Rotting is allowed because `StatPart_ShamblerCorpse` deteriorates those corpses quickly.
 
 x4 batch recipes (`Make_WitcherPotion_*_x4`, `Make_WitcherPotion_*_Campfire_x4`): 4× ingredients and products, `workAmount` 1200 (vs 900 for x1) — one kettle, four bottles.
 
@@ -100,6 +105,7 @@ There is intentionally no custom "is this pawn a witcher?" check — `ToxicResis
 | `WitcherPotion_ThunderboltHediff` (thunderbolt, yellow) | 5000 ticks (~2 h) | Stat buffs only (no custom C#) |
 | `WitcherPotion_BlackBloodHediff` (black blood) | 15000 ticks (~6 h) | `HediffComp_BlackBloodDevourerRelease` on apply releases from devourers (Anomaly); Harmony burns bloodfeeders on melee + Bloodfeed (Biotech); `toxicAmount` 1.0 on drink (other potions 0.6). Monster Quests optionally adds revenant block + melee toxic when loaded |
 | `WitcherPotion_Toxin` (lethal, humans only) | ~1 in-game day to death | Vanilla `HediffComp_SeverityPerDay` (1.0/day) ramps to `lethalSeverity = 1.0`; staged decline (spreading → toxic shock → dying), no cure |
+| `WitcherOil_NecrophageHediff` | 5000 ticks (~2 h) | No stat offsets. `Patch_Thing_TakeDamage_NecrophageOil` multiplies melee `DamageInfo.Amount` by `meleeDamageFactor` (2) against necrophage targets. Reapplying calls `HediffComp_Disappears.ResetElapsedTicks` |
 
 `HediffComp_HealOverTime` auto-tends all `Hediff_Injury` wounds while Swallow is active (immediate on drink, then each heal tick). Tend quality uses self-tend via `TendUtility.CalculateBaseTendQuality` — no colonist job or medicine required. Infections and other non-injury tendables are unaffected.
 
@@ -109,13 +115,14 @@ There is intentionally no custom "is this pawn a witcher?" check — `ToxicResis
 About/                 Mod metadata
 Assemblies/            Compiled WitcherPotions.dll
 Defs/
-  ThingDefs/           Potions, wild herbs/plants
-  RecipeDefs/          Campfire + drug lab potion recipes
+  ThingDefs/           Potions, necrophage oil and its hediff, wild herbs/plants
+  RecipeDefs/          Campfire + drug lab potion and oil recipes
   HediffDefs/          Buff / heal hediffs
+  SpecialThingFilterDefs/  Shambler-corpse bill filter
   ResearchProjectDefs/ Witcher Alchemy research
 Patches/               Biome wildPlants, Anomaly Black Blood, trial recipes/flavor
 Source/
-  WitcherPotions/      Ingestion doers, heal comp, alcohol filter expander, BlackBlood patches, DefOf
+  WitcherPotions/      Ingestion doers, heal comp, alcohol filter expander, BlackBlood patches, necrophage oil, DefOf
   build.sh             dotnet build (Lib.Harmony compile ref; runtime Harmony from mod manager)
 Textures/Things/       Potion bottles, herb items, plant sprites
 tools/                 Texture generation script
@@ -160,6 +167,7 @@ Symlink the repo into RimWorld's `Mods/` folder (`Mods/WitcherPotions`) so XML a
 - Trial ingredient counts in `Patches/WitcherPotions_TrialRecipes.xml`
 - `toxicAmount` / `safeToxicResistance` / `witcherToxicCeiling` in ThingDef outcome doers
 - `severityPerDay` on `WitcherPotion_Toxin` (1.0 = ~1 day to death)
-- `disappearsAfterTicks` on hediff comps
+- `disappearsAfterTicks` on hediff comps (necrophage oil: 5000)
+- `meleeDamageFactor` on `NecrophageOilModExtension` (default 2)
 - `ticksInterval` / `healAmount` on `HediffCompProperties_HealOverTime`
 - Attack hediff `statFactors` / `statOffsets` in XML

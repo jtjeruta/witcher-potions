@@ -10,7 +10,7 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <OutputPath>..\Assemblies\</OutputPath>
     <AssemblySearchPaths>$(AssemblySearchPaths);$(GamePath)</AssemblySearchPaths>
-    <GamePath Condition="'$(GamePath)' == ''">/Users/tristan/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed</GamePath>
+    <GamePath Condition="'$(GamePath)' == ''">/Users/tristan/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</GamePath>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
@@ -21,12 +21,8 @@
       <HintPath>$(GamePath)/Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(GamePath)/UnityEngine.CoreModule.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.IMGUIModule">
-      <HintPath>$(GamePath)/UnityEngine.IMGUIModule.dll</HintPath>
+    <Reference Include="UnityStubs">
+      <HintPath>$(GamePath)/UnityStubs.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
