@@ -8,7 +8,7 @@ Three craftable ingestible drugs branch on the drinker's vanilla `ToxicResistanc
 
 Reagents come from **foraging** mod-added wild herbs (Bryorin, Myrleaf, Hellevine), vanilla healroot/herbal medicine, brewed alcohol, insect jelly, and optionally Anomaly shards. Potions brew at **campfire** (Cooking) or **drug lab** (Intellectual) via explicit `RecipeDef`s — not auto-generated `costList` recipes.
 
-**Necrophage oil** is a non-drug usable (`WitcherOil_Necrophage`) that adds `WitcherOil_NecrophageHediff` for 5000 ticks. The item text says it is smeared on the blade; vanilla weapons have no status slot, so the timer lives on the pawn's health tab. There is no toxicity and no drug comp. While the hediff is up, a `Thing.TakeDamage` prefix doubles that pawn's melee damage (weapon or unarmed; ranged excluded) against shamblers, ghouls, devourers, awoken corpses, and Zombieland zombies (`ZombieLand` pawn namespace). No faction check. Damage factor is `NecrophageOilModExtension.meleeDamageFactor`. The oil def, hediff, and recipes are `MayRequire` Anomaly and/or `brrainz.zombieland`, so the mod still loads with neither. C# looks those defs up by name and does not reference either assembly.
+**Necrophage oil** (`WitcherOil_Necrophage`) parents `WitcherPotionBase`, so it is an ingestible drug with no chemical: it shows on the drug policy with a carry count and is taken from inventory. `ingestCommandString` is `Apply {0}`. `IngestionOutcomeDoer_NecrophageOil` adds `WitcherOil_NecrophageHediff` for 5000 ticks and calls `ResetElapsedTicks` on reapply. There is no toxic outcome doer. The item text says it is smeared on the blade; vanilla weapons have no status slot, so the timer lives on the pawn's health tab. While the hediff is up, a `Thing.TakeDamage` prefix doubles that pawn's melee damage (weapon or unarmed; ranged excluded) against shamblers, ghouls, devourers, awoken corpses, and Zombieland zombies (`ZombieLand` pawn namespace). No faction check. Damage factor is `NecrophageOilModExtension.meleeDamageFactor`. The oil def, hediff, and recipes are `MayRequire` Anomaly and/or `brrainz.zombieland`, so the mod still loads with neither. C# looks those defs up by name and does not reference either assembly.
 
 ## Wild herbs
 
@@ -26,7 +26,7 @@ Biome spawn weights are patched in `Patches/WitcherPotions_BiomeHerbs.xml`. Herb
 
 `Defs/RecipeDefs/WitcherPotions_Recipes.xml` — **16 recipes** (4 potions × campfire + drug lab × x1 + x4). Potion ThingDefs parent `DrugBase` directly (not `MakeableDrugBase`) to avoid duplicate auto-recipes.
 
-`Defs/RecipeDefs/WitcherPotions_OilRecipes.xml` — up to **4 more** (shambler oil and zombie-extract oil, each at campfire and drug lab). No x4 batch: each craft yields 4. The oil ThingDef parents `ResourceBase`, not `DrugBase`.
+`Defs/RecipeDefs/WitcherPotions_OilRecipes.xml` — up to **4 more** (shambler oil and zombie-extract oil, each at campfire and drug lab). No x4 batch: each craft yields 4. The oil ThingDef parents `WitcherPotionBase` (`DrugBase`), not `MakeableDrugBase`, so it does not generate a second recipe.
 
 | Potion | Ingredients |
 |--------|-------------|
@@ -105,7 +105,7 @@ There is intentionally no custom "is this pawn a witcher?" check — `ToxicResis
 | `WitcherPotion_ThunderboltHediff` (thunderbolt, yellow) | 5000 ticks (~2 h) | Stat buffs only (no custom C#) |
 | `WitcherPotion_BlackBloodHediff` (black blood) | 15000 ticks (~6 h) | `HediffComp_BlackBloodDevourerRelease` on apply releases from devourers (Anomaly); Harmony burns bloodfeeders on melee + Bloodfeed (Biotech); `toxicAmount` 1.0 on drink (other potions 0.6). Monster Quests optionally adds revenant block + melee toxic when loaded |
 | `WitcherPotion_Toxin` (lethal, humans only) | ~1 in-game day to death | Vanilla `HediffComp_SeverityPerDay` (1.0/day) ramps to `lethalSeverity = 1.0`; staged decline (spreading → toxic shock → dying), no cure |
-| `WitcherOil_NecrophageHediff` | 5000 ticks (~2 h) | No stat offsets. `Patch_Thing_TakeDamage_NecrophageOil` multiplies melee `DamageInfo.Amount` by `meleeDamageFactor` (2) against necrophage targets. Reapplying calls `HediffComp_Disappears.ResetElapsedTicks` |
+| `WitcherOil_NecrophageHediff` | 5000 ticks (~2 h) | No stat offsets. `Patch_Thing_TakeDamage_NecrophageOil` multiplies melee `DamageInfo.Amount` by `meleeDamageFactor` (2) against necrophage targets. `IngestionOutcomeDoer_NecrophageOil` calls `HediffComp_Disappears.ResetElapsedTicks` on reapply |
 
 `HediffComp_HealOverTime` auto-tends all `Hediff_Injury` wounds while Swallow is active (immediate on drink, then each heal tick). Tend quality uses self-tend via `TendUtility.CalculateBaseTendQuality` — no colonist job or medicine required. Infections and other non-injury tendables are unaffected.
 

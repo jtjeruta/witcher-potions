@@ -35,7 +35,7 @@ Potions are **drunk** from the item menu like other ingestible drugs.
 
 ### Necrophage oil
 
-A blade oil, not a draught. Applying it adds a two-hour hediff on the user's health tab and does **not** add toxicity. The description says it is smeared on the blade. While the hediff lasts, that person's **melee** strikes deal double damage to necrophages. Shots are unchanged. It does not check faction, so it also cuts harder against a colonist's own ghoul.
+Carried and taken from inventory like the other potions. The command is **Apply**, and the description says it is smeared on the blade. Applying it adds a two-hour hediff on the user's health tab and does **not** add toxicity. While the hediff lasts, that person's **melee** strikes deal double damage to necrophages. Shots are unchanged. It does not check faction, so it also cuts harder against a colonist's own ghoul. Set a carry count on the drug policy the same way as swallow or thunderbolt.
 
 | Target | When |
 |--------|------|
