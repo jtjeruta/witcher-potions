@@ -54,10 +54,86 @@ namespace WitcherPotions
 
         private static void ExpandFilter(ThingFilter filter, List<ThingDef> alcoholDrinks)
         {
+            // Defs the recipe already accepted, plus the drinks we are about to add.
+            // SetAllow on a def must not leave that def's whole category accepted.
+            List<ThingDef> keep = new List<ThingDef>();
+            foreach (ThingDef already in filter.AllowedThingDefs)
+            {
+                keep.Add(already);
+            }
+
             for (int i = 0; i < alcoholDrinks.Count; i++)
             {
-                filter.SetAllow(alcoholDrinks[i], true);
+                ThingDef drink = alcoholDrinks[i];
+                if (!filter.Allows(drink))
+                {
+                    keep.Add(drink);
+                }
+
+                filter.SetAllow(drink, true);
             }
+
+            if (!ThingCategoryNodeDatabase.initialized)
+            {
+                return;
+            }
+
+            HashSet<ThingDef> keepSet = new HashSet<ThingDef>(keep);
+            List<ThingCategoryDef> opened = new List<ThingCategoryDef>();
+            for (int i = 0; i < alcoholDrinks.Count; i++)
+            {
+                CollectOpenedCategories(filter, alcoholDrinks[i], keepSet, opened);
+            }
+
+            if (opened.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < opened.Count; i++)
+            {
+                filter.SetAllow(opened[i], false);
+            }
+
+            for (int i = 0; i < keep.Count; i++)
+            {
+                filter.SetAllow(keep[i], true);
+            }
+        }
+
+        private static void CollectOpenedCategories(ThingFilter filter, ThingDef drink, HashSet<ThingDef> keep, List<ThingCategoryDef> opened)
+        {
+            if (drink.thingCategories == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < drink.thingCategories.Count; i++)
+            {
+                ThingCategoryDef category = drink.thingCategories[i];
+                while (category != null)
+                {
+                    if (!opened.Contains(category) && CategoryAllowedExtraDef(filter, category, keep))
+                    {
+                        opened.Add(category);
+                    }
+
+                    category = category.parent;
+                }
+            }
+        }
+
+        private static bool CategoryAllowedExtraDef(ThingFilter filter, ThingCategoryDef category, HashSet<ThingDef> keep)
+        {
+            foreach (ThingDef descendant in category.DescendantThingDefs)
+            {
+                if (filter.Allows(descendant) && !keep.Contains(descendant))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static List<ThingDef> FindAlcoholDrinks(ChemicalDef alcohol)

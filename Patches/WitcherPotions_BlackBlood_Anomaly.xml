@@ -47,4 +47,51 @@
     </value>
   </Operation>
 
+  <!-- x4 recipes replace ingredients themselves, so the parent swap does not reach them. -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/RecipeDef[defName="Make_WitcherPotion_BlackBlood_x4" or defName="Make_WitcherPotion_BlackBlood_Campfire_x4"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <li>
+          <filter>
+            <thingDefs>
+              <li>WitcherHerb_Hellevine</li>
+            </thingDefs>
+          </filter>
+          <count>8</count>
+        </li>
+        <li>
+          <filter>
+            <thingDefs>
+              <li>Shard</li>
+            </thingDefs>
+          </filter>
+          <count>4</count>
+        </li>
+        <li>
+          <filter>
+            <thingDefs>
+              <li>Beer</li>
+            </thingDefs>
+            <customSummary>alcohol</customSummary>
+          </filter>
+          <count>4</count>
+        </li>
+      </ingredients>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/RecipeDef[defName="Make_WitcherPotion_BlackBlood_x4" or defName="Make_WitcherPotion_BlackBlood_Campfire_x4"]</xpath>
+    <value>
+      <fixedIngredientFilter>
+        <thingDefs>
+          <li>WitcherHerb_Hellevine</li>
+          <li>Shard</li>
+          <li>Beer</li>
+        </thingDefs>
+      </fixedIngredientFilter>
+    </value>
+  </Operation>
+
 </Patch>
